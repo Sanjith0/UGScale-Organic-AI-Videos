@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UGScale — One performance. An entire creator network.
 
-## Getting Started
+UGScale turns one authentic human performance into videos across personas,
+accounts, and platforms. The original performance stays the foundation — motion,
+timing, gestures, audio, delivery — while the AI layer changes the visible
+persona.
 
-First, run the development server:
+> Real performance → persona transformation → persistent creator network.
+
+This repository is a **polished proof of concept**. One persona is wired to the
+real generation backend; the rest of the network (multi-persona generation,
+multi-account distribution, analytics) is represented as a convincing,
+clearly-labeled simulation.
+
+## Real vs. simulated
+
+**Real (uses the existing backend — fal.ai):**
+
+- Uploading one performance video (`PerformanceUploader`).
+- The connected persona's generation: first-frame extraction → Nano Banana Pro
+  composite → Kling V3 motion control (`src/lib/generation.ts`, unchanged
+  pipeline behavior).
+- Exporting a content package (downloads a real JSON metadata file).
+
+**Simulated (clearly labeled "Demo", isolated in `src/lib/mock-services.ts`):**
+
+- Generation for the 5 demo personas.
+- Multi-platform / multi-account distribution and "posting" (always reports
+  **0 public posts created** — no proxy or account is ever contacted).
+- Dashboard metrics, campaigns, and analytics (`src/lib/demo.ts`).
+
+The connected persona is backed by a stored reference photo at
+`public/personas/connected.jpg`. Add one to enable end-to-end real generation;
+without it, the connected persona reports a clear "missing reference image"
+state and everything else still runs.
+
+## Setup
+
+1. fal.ai key at https://fal.ai/dashboard/keys, then:
+   ```bash
+   cp .env.local.example .env.local   # set FAL_KEY=...
+   ```
+2. (Optional, for real generation) add `public/personas/connected.jpg`.
+3. Install & run:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Open http://localhost:3000
+
+## Primary flow
+
+`Dashboard → Create → (Upload Performance → Choose Creator Network → Generate) →
+Generated Creator Network → Distribute (simulated)`.
+
+## Architecture
+
+- **Framework:** Next.js 16 (App Router, Turbopack), React 19, Tailwind v4.
+- **State:** a single client context, `WorkspaceProvider`
+  (`src/components/workspace.tsx`), shared across routes for the performance,
+  persona selection, and generated videos.
+- **Real backend:** `src/lib/fal.ts` + `src/app/api/fal/proxy/route.ts` keep
+  `FAL_KEY` server-side; `src/lib/generation.ts` holds the preserved pipeline.
+- **Mock boundary:** `src/lib/mock-services.ts` (simulated generation +
+  distribution) and `src/lib/demo.ts` (demo data) are the only sources of
+  simulated behavior.
+- **Routes:** `/`, `/create`, `/generated`, `/creator-network`, `/campaigns`,
+  `/distribution`, `/analytics`, `/settings`.
+
+## Verify
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx tsc --noEmit   # types
+npx eslint src     # lint
+npm run build      # production build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

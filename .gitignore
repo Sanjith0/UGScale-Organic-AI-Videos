@@ -32,6 +32,12 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.local.example
+
+# third-party skills installed via `npx skills add`
+/.agents
+/.claude/skills
+/skills-lock.json
 
 # vercel
 .vercel
